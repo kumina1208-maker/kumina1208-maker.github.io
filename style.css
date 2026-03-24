@@ -1,0 +1,244 @@
+:root {
+    --board-bg: #EAC696;
+    --board-line: #5c4033;
+    --black-piece: #1a1a1a;
+    --white-piece: #f9f9f9;
+    --bg-color: #f4f6f8;
+    --text-color: #2c3e50;
+    --btn-bg: #3498db;
+    --btn-hover: #2980b9;
+    --shadow: rgba(0, 0, 0, 0.1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    touch-action: manipulation;
+}
+
+.container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px var(--shadow);
+    max-width: 600px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+header h1 {
+    font-size: 2.2rem;
+    color: var(--text-color);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #666;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 24px;
+    padding: 0 10px;
+}
+
+.status {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.player-turn.black-text { color: #000; }
+.player-turn.white-text { color: #aaa; }
+.player-turn.win-text { color: #e74c3c; }
+
+.btn {
+    background-color: var(--btn-bg);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(52, 152, 219, 0.2);
+}
+
+.btn:hover {
+    background-color: var(--btn-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(52, 152, 219, 0.3);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.board-wrapper {
+    width: 100%;
+    max-width: 450px;
+    background-color: var(--board-bg);
+    padding: 12px;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    border: 2px solid #ceaa7b;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    position: relative;
+}
+
+.cell {
+    position: relative;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+/* 棋盤格線 */
+.cell::before, .cell::after {
+    content: '';
+    position: absolute;
+    background-color: var(--board-line);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.cell::before {
+    top: calc(50% - 0.5px);
+    left: 0;
+    width: 100%;
+    height: 1px;
+}
+
+.cell::after {
+    top: 0;
+    left: calc(50% - 0.5px);
+    width: 1px;
+    height: 100%;
+}
+
+/* 邊緣格線修正 */
+.cell[data-y="0"]::after { top: 50%; height: 50%; }
+.cell[data-y="14"]::after { top: 0; height: 50%; }
+.cell[data-x="0"]::before { left: 50%; width: 50%; }
+.cell[data-x="14"]::before { left: 0; width: 50%; }
+
+/* 天元與星位點 */
+.star-point {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background-color: var(--board-line);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* 棋子 */
+.piece {
+    position: absolute;
+    top: 8%;
+    left: 8%;
+    width: 84%;
+    height: 84%;
+    border-radius: 50%;
+    z-index: 2;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+    box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.4);
+}
+
+.piece.black {
+    background: radial-gradient(circle at 30% 30%, #555, var(--black-piece) 60%);
+    opacity: 1;
+    transform: scale(1);
+}
+
+.piece.white {
+    background: radial-gradient(circle at 30% 30%, #fff, var(--white-piece) 60%);
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Hover落子預覽效果 */
+.board.turn-black .cell:not(.has-piece):hover .piece {
+    opacity: 0.5;
+    transform: scale(1);
+    background: radial-gradient(circle at 30% 30%, #555, var(--black-piece) 60%);
+    box-shadow: none;
+}
+.board.turn-white .cell:not(.has-piece):hover .piece {
+    opacity: 0.5;
+    transform: scale(1);
+    background: radial-gradient(circle at 30% 30%, #fff, var(--white-piece) 60%);
+    box-shadow: none;
+}
+
+/* 最新落子標記 */
+.piece.last-move::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 25%;
+    height: 25%;
+    background-color: #e74c3c;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 2px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 20px 15px;
+    }
+    header h1 {
+        font-size: 1.8rem;
+    }
+    .status {
+        font-size: 1.1rem;
+    }
+    .btn {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+    .board-wrapper {
+        padding: 8px;
+    }
+}
